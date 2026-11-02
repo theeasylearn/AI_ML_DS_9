@@ -7,11 +7,17 @@ from sklearn.metrics import accuracy_score
 # 1. Download dataset from Kaggle
 # --------------------------------------------------
 path = kagglehub.dataset_download("architsharma01/loan-approval-prediction-dataset")
-
 # --------------------------------------------------
 # 2. Load dataset
 # --------------------------------------------------
 df = pd.read_csv(path + "/loan_approval_dataset.csv")
+# Strip leading/trailing spaces from column names
+df.columns = df.columns.str.strip()
+df = df.dropna()
+
+# Strip leading/trailing spaces from all object/string cell values
+# df = df.apply(lambda col: col.str.strip() if col.dtype == "object" else col)
+
 # --------------------------------------------------
 # 3. Convert categorical values into numbers
 # --------------------------------------------------
@@ -26,11 +32,10 @@ df["self_employed"] = df["self_employed"].map({
     "No": 0
 })
 
-df["loan_status"] = df["loan_status"].map({
+df["loan_status"] = df["loan_status"].str.strip().map({
     "Approved": 1,
     "Rejected": 0
 })
-
 
 # --------------------------------------------------
 # 5. Select input features
@@ -69,31 +74,24 @@ X_train, X_test, y_train, y_test = train_test_split(
 # --------------------------------------------------
 # 8. Create Decision Tree
 # --------------------------------------------------
-
 model = DecisionTreeClassifier(
     criterion="gini",
     random_state=42
 )
 
-
 # --------------------------------------------------
 # 9. Train model
 # --------------------------------------------------
-
 model.fit(X_train, y_train)
 
 
 # --------------------------------------------------
 # 10. Make prediction
 # --------------------------------------------------
-
 y_pred = model.predict(X_test)
-
 
 # --------------------------------------------------
 # 11. Check accuracy
 # --------------------------------------------------
-
 accuracy = accuracy_score(y_test, y_pred)
-
-print("Accuracy:", accuracy)
+print("Accuracy:", round(accuracy * 100,2))
