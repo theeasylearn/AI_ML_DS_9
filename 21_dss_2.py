@@ -62,18 +62,10 @@ print(df.head())
 # ------------------------------------------------------------
 
 print("\nColumn Names:")
-print(df.columns)
+# print(df.columns)
 
 print("\nDataset Information:")
 # df.info()
-
-'''
-['id', 'date', 'price', 'bedrooms', 'bathrooms', 'sqft_living',
-'sqft_lot', 'floors', 'waterfront', 'view', 'condition', 'grade',
-'sqft_above', 'sqft_basement', 'yr_built', 'yr_renovated', 'zipcode',
-'lat', 'long', 'sqft_living15', 'sqft_lot15']
-'''
-
 
 # ------------------------------------------------------------
 # STEP 7: Check missing values
@@ -81,168 +73,110 @@ print("\nDataset Information:")
 
 print("\nMissing Values:")
 print(df.isnull().sum())
-# exit(1)
-# ------------------------------------------------------------
-# STEP 8: Select input features
-# ------------------------------------------------------------
+# ============================================================
+# STEP 8: Select input features (Added view, zipcode, & house_age)
+# ============================================================
 
-# We are using the following information
-# to predict the house price.
+# Create house_age from yr_built (KC dataset is from 2014-2015)
+df["house_age"] = 2026 - df["yr_built"]
 
-X = df[
-    [
-        "bedrooms",
-        "bathrooms",
-        "sqft_living",
-        "sqft_lot",
-        "floors",
-        "waterfront",
-        "condition",
-        "grade",
-        "sqft_above",
-        "sqft_basement",
-        "yr_built",
-        "yr_renovated",
-        "sqft_living15",
-        "sqft_lot15",
-    ]
-]
-
-
-# ------------------------------------------------------------
-# STEP 9: Select target/output
-# ------------------------------------------------------------
-
-# price is the value we want to predict.
+X = df[[
+    "bedrooms",
+    "bathrooms",
+    "sqft_living",
+    "sqft_lot",
+    "floors",
+    "waterfront",
+    "view",          # <-- Added view rating (0 to 4)
+    "condition",
+    "grade",
+    "sqft_above",
+    "sqft_basement",
+    "yr_built",
+    "yr_renovated",
+    "sqft_living15",
+    "sqft_lot15",
+    "lat",
+    "long",
+    "zipcode",       # <-- Added zipcode for neighborhood pricing
+    "house_age"      # <-- Added engineered feature
+]]
 
 y = df["price"]
-
 
 # ------------------------------------------------------------
 # STEP 10: Split dataset
 # ------------------------------------------------------------
-
-# 80% → Training data
-# 20% → Testing data
-
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
     test_size=0.20,
     random_state=42,
 )
-print("\nTraining records:", len(X_train))
-print("Testing records:", len(X_test))
-# ------------------------------------------------------------
-# STEP 11: Create Decision Tree Regressor
-# ------------------------------------------------------------
-
-model = DecisionTreeRegressor(
-    criterion="squared_error",
-    max_depth=5,
-    random_state=42
-)
-
 
 # ------------------------------------------------------------
-# STEP 12: Train the model
+# STEP 11: Create & Tune Decision Tree Regressor using GridSearchCV
 # ------------------------------------------------------------
+# from sklearn.model_selection import GridSearchCV
+
+# # Define the parameter grid to find the best tree configuration
+# param_grid = {
+#     "criterion": ["squared_error", "absolute_error"],
+#     "max_depth": [6,8,10,12, 15, 18, 22, 25, None],
+#     "min_samples_split": [2, 5, 10],
+#     "min_samples_leaf": [1, 2, 4]
+# }
+
+# base_tree = DecisionTreeRegressor(random_state=42)
+
+# # Grid search automatically finds the best combination for R²
+# grid_search = GridSearchCV(
+#     estimator=base_tree,
+#     param_grid=param_grid,
+#     cv=5,               # 5-fold cross validation
+#     scoring="r2",
+#     n_jobs=-1           # Use all CPU cores for fast training
+# )
+
+# print("\nTuning hyperparameters... Please wait.")
+# grid_search.fit(X_train, y_train)
+
+# # Use the best model found by grid search
+# model = grid_search.best_estimator_
+
+model = DecisionTreeRegressor(criterion= 'squared_error',
+                              max_depth= 12, 
+                              min_samples_leaf= 4,
+                              min_samples_split= 10)
+
+# print("\nBest Hyperparameters Found:")
+# print(grid_search.best_params_)
 
 model.fit(X_train,y_train)
 
-print("\nModel training completed!")
-
-
-# ------------------------------------------------------------
-# STEP 13: Make predictions
-# ------------------------------------------------------------
 y_pred = model.predict(X_test)
-
-
-# ------------------------------------------------------------
-# STEP 14: Display Actual vs Predicted prices
-# ------------------------------------------------------------
-
 result = pd.DataFrame({
     "Actual Price": y_test.values,
     "Predicted Price": y_pred
 })
 
-
-# Format prices with commas
-# Example:
-# 6250000 → 6,250,000
+# Format both columns with commas and 2 decimal places
+result["Actual Price"] = result["Actual Price"].map("{:,.2f}".format)
+result["Predicted Price"] = result["Predicted Price"].map("{:,.2f}".format)
 
 print("\nActual vs Predicted Prices:")
-print(result.head(50).to_string(index=False))
-# ------------------------------------------------------------
-# STEP 15: Calculate MAE
-# ------------------------------------------------------------
-
+print(result.head(50))
 mae = mean_absolute_error(y_test,y_pred)
-
 print("\nMean Absolute Error (MAE):")
 print(f"₹{mae:,.2f}")
-
-
-# ------------------------------------------------------------
-# STEP 16: Calculate MSE
-# ------------------------------------------------------------
-
 mse = mean_squared_error(y_test,y_pred)
 
 print("\nMean Squared Error (MSE):")
 print(f"{mse:,.2f}")
-
-
-# ------------------------------------------------------------
-# STEP 17: Calculate RMSE
-# ------------------------------------------------------------
 rmse = np.sqrt(mse)
 print("\nRoot Mean Squared Error (RMSE):")
 print(f"{rmse:,.2f}")
-
-# ------------------------------------------------------------
-# STEP 18: Calculate R² Score
-# ------------------------------------------------------------
 r2 = r2_score(y_test,y_pred)
-
 print("\nR² Score:")
 print(f"{r2:.4f}")
-
-exit(1)
-# ------------------------------------------------------------
-# STEP 19: Predict price of a new house
-# ------------------------------------------------------------
-
-# New house information:
-#
-# Area       = 1500 sq.ft
-# Bedrooms   = 3
-# Bathrooms  = 2
-# Stories    = 2
-# Parking    = 1
-
-new_house = [[
-    1500,
-    3,
-    2,
-    2,
-    1
-]]
-
-
-# Make prediction
-new_prediction = model.predict(
-    new_house
-)
-
-
-# Display prediction
-print("\n-----------------------------------")
-print("NEW HOUSE PRICE PREDICTION")
-print("-----------------------------------")
-
-print(
-    f"Predicted House Price: ₹{new_prediction[0]:,.0f}"
-)
+print("\nModel training completed!")
