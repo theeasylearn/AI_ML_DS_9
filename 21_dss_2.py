@@ -148,18 +148,14 @@ model = DecisionTreeRegressor(criterion= 'squared_error',
                               max_depth= 12, 
                               min_samples_leaf= 4,
                               min_samples_split= 10)
-
 # print("\nBest Hyperparameters Found:")
 # print(grid_search.best_params_)
-
 model.fit(X_train,y_train)
-
 y_pred = model.predict(X_test)
 result = pd.DataFrame({
     "Actual Price": y_test.values,
     "Predicted Price": y_pred
 })
-
 # Format both columns with commas and 2 decimal places
 result["Actual Price"] = result["Actual Price"].map("{:,.2f}".format)
 result["Predicted Price"] = result["Predicted Price"].map("{:,.2f}".format)
@@ -174,9 +170,11 @@ mse = mean_squared_error(y_test,y_pred)
 print("\nMean Squared Error (MSE):")
 print(f"{mse:,.2f}")
 rmse = np.sqrt(mse)
+
 print("\nRoot Mean Squared Error (RMSE):")
 print(f"{rmse:,.2f}")
 r2 = r2_score(y_test,y_pred)
+
 print("\nR² Score:")
 print(f"{r2:.4f}")
 print("\nModel training completed!")
