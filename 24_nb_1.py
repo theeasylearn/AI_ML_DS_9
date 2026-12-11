@@ -184,7 +184,7 @@ def create_preprocessor(numerical_features, categorical_features):
 # Test different values to improve numerical stability
 smoothing_values = np.logspace(-10, 0, 21)
 # Calculate equal class prior probabilities
-number_of_classes = y_train.nunique()
+number_of_classes = y_train.nunique() #nunique return no of unique values 3
 equal_priors = np.full(number_of_classes, 1 / number_of_classes)
 parameter_grid = {
     # Try model with and without feature scaling
@@ -194,6 +194,7 @@ parameter_grid = {
     # None means probabilities learned from training data
     "gnb__priors": [None, equal_priors]
 }
+
 # Maintain class distribution in every fold
 cross_validation = StratifiedKFold(
     n_splits=5,
