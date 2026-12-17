@@ -95,6 +95,8 @@ print(df["category"].value_counts())
 # ==================================================
 
 def clean_sms(sms):
+    # Rs 245 debited to zomato@hdfcbank for food order
+    # print("before cleaning",sms)
 
     # Convert text into lowercase
     sms = sms.lower()
@@ -108,8 +110,9 @@ def clean_sms(sms):
     # Remove amounts and numerical reference numbers
     sms = re.sub(r"\d+(?:[,.]\d+)*", " ", sms)
 
+    # print("after cleaning",sms)
+    
     return sms
-
 
 # Common words that do not help identify the category
 common_words = [
@@ -145,16 +148,12 @@ print("Testing Records:", len(X_test))
 # STEP 5: CONVERT TEXT INTO NUMERICAL DATA
 # ==================================================
 
-vectorizer = CountVectorizer(
-    preprocessor=clean_sms,
-    stop_words=common_words
-)
+vectorizer = CountVectorizer(preprocessor=clean_sms,stop_words=common_words)
 
 X_train_counts = vectorizer.fit_transform(X_train)
 X_test_counts = vectorizer.transform(X_test)
 
 print("\nTotal Features:", len(vectorizer.get_feature_names_out()))
-
 # Display sample word count matrix
 word_count_df = pd.DataFrame(
     X_train_counts[:5].toarray(),
@@ -163,6 +162,7 @@ word_count_df = pd.DataFrame(
 
 print("\nSample Word Count Matrix:")
 print(word_count_df)
+# exit(1)
 
 # ==================================================
 # STEP 6: TRAIN MULTINOMIAL NAIVE BAYES MODEL
